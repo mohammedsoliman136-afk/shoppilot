@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShopPilot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--n:#14183a;--p:#6a3ff0;--ink:#1b1e33;--mut:#686d85;--line:#e6e7f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--ink);font:15px/1.6 'IBM Plex Sans Arabic',system-ui,sans-serif}
+nav{position:fixed;inset-block:0;inset-inline-start:0;width:220px;background:var(--n);padding:calc(20px + env(safe-area-inset-top,0px)) 12px;display:flex;flex-direction:column;gap:4px;z-index:2}
+nav[hidden]{display:none}nav b{color:#fff;font-size:20px;padding:0 12px 16px}
+nav button{background:none;border:0;color:#b9bdda;text-align:start;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+main{margin-inline-start:220px;padding:20px 28px;max-width:1300px}
+header,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+h1{font-size:23px;margin-inline-end:auto}h2{font-size:16px;margin:22px 0 8px}
+input,select,.btn{font:inherit;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+.btn{cursor:pointer}.pri{background:var(--p);border-color:var(--p);color:#fff}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;gap:1px;background:var(--line)}
+.kpis div{background:#fff;padding:14px 16px}.kpis small{color:var(--mut);display:block}.kpis strong{font-size:22px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500;background:#f8f8fc}
+.tag{padding:2px 9px;border-radius:20px;background:#efeafe;color:#4b25c4;font-size:13px}.s3{background:#e2f6ea;color:#12713c}.s4,.s5,.low{background:#fdeaea;color:#a82424}
+.chart{display:flex;align-items:flex-end;gap:4px;height:170px;border-bottom:1px solid var(--line)}
+.chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mut)}.chart i{width:100%;max-width:34px;background:var(--p);border-radius:5px 5px 0 0}
+#modal{position:fixed;inset:0;background:#14183a99;display:none;place-items:center;padding:14px;z-index:5}
+form{background:#fff;border-radius:14px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:10px}
+label{display:grid;gap:3px;color:var(--mut);font-size:13px}.item{display:grid;grid-template-columns:1fr 64px 90px auto;gap:6px}
+@media(max-width:760px){nav{inset:auto 0 0 0;width:auto;flex-direction:row;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav b{display:none}nav button{flex:none;font-size:13px}main{margin:0;padding:14px 14px 80px}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main><header><h1 id="title"></h1><button class="btn" data-a="lang" id="lang"></button><button class="btn" data-a="out" id="out" hidden></button></header><div id="view"></div></main>
+<div id="modal"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const W={dashboard:'الرئيسية',orders:'الطلبات',products:'المنتجات',customers:'العملاء',expenses:'المصروفات',reports:'التقارير',
+sales:'إجمالي المبيعات',profit:'صافي الربح',count:'إجمالي الطلبات',pending:'طلبات معلقة',delivered:'طلبات تم تسليمها',recent:'أحدث الطلبات',chart:'المبيعات',add:'إضافة',edit:'تعديل',save:'حفظ',cancel:'إلغاء',del:'حذف',sure:'تأكيد الحذف',search:'بحث',all:'كل الحالات',name:'الاسم',phone:'الموبايل',address:'العنوان',items:'المنتجات',item:'منتج',qty:'الكمية',price:'السعر',ship:'الشحن',total:'الإجمالي',status:'الحالة',date:'التاريخ',sku:'كود المنتج',cost:'تكلفة الشراء',sell:'سعر البيع',stock:'المخزون',low:'مخزون منخفض',cat:'التصنيف',amount:'المبلغ',note:'ملاحظة',history:'سجل الطلبات',best:'الأكثر مبيعاً',day:'يومي',week:'أسبوعي',month:'شهري',sold:'القطع المباعة',none:'لا توجد بيانات',nostock:'الكمية أكبر من المخزون المتاح',dupe:'كود المنتج مستخدم بالفعل',nosave:'تعذر الحفظ على هذا الجهاز',email:'البريد الإلكتروني',pass:'كلمة السر',login:'دخول',signup:'حساب جديد',out:'خروج',mkstore:'إنشاء المتجر',store:'اسم المتجر',check:'راجع بريدك لتأكيد الحساب وبعدين سجل الدخول',twice:'المنتج مكرر في الطلب',basis:'المبيعات من الطلبات المسلّمة بدون الشحن. صافي الربح = المبيعات − تكلفة البضاعة − المصروفات.',demo:'بيانات تجريبية محفوظة على هذا المتصفح فقط'};
+const E={dashboard:'Dashboard',orders:'Orders',products:'Products',customers:'Customers',expenses:'Expenses',reports:'Reports',sales:'Total sales',profit:'Net profit',count:'Total orders',pending:'Pending orders',delivered:'Delivered orders',recent:'Recent orders',chart:'Sales',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',del:'Delete',sure:'Confirm delete',search:'Search',all:'All statuses',name:'Name',phone:'Phone',address:'Address',items:'Products',item:'Product',qty:'Qty',price:'Price',ship:'Shipping',total:'Total',status:'Status',date:'Date',sku:'SKU',cost:'Purchase cost',sell:'Selling price',stock:'Stock',low:'Low stock',cat:'Category',amount:'Amount',note:'Note',history:'Order history',best:'Best sellers',day:'Daily',week:'Weekly',month:'Monthly',sold:'Units sold',none:'Nothing here yet',nostock:'Quantity exceeds available stock',dupe:'That SKU is already used',nosave:'Could not save on this device',email:'Email',pass:'Password',login:'Log in',signup:'Sign up',out:'Log out',mkstore:'Create store',store:'Store name',check:'Check your email to confirm, then log in',twice:'A product is listed twice',basis:'Sales count delivered orders, excluding shipping. Net profit = sales − cost of goods − expenses.',demo:'Demo data, saved in this browser only'};
+const ST={ar:['جديد','مؤكد','تم الشحن','تم التسليم','ملغي','مرتجع'],en:['New','Confirmed','Shipped','Delivered','Cancelled','Returned']};
+const CATS={ar:['إعلانات','تغليف','إيجار','مرتبات','أخرى'],en:['Ads','Packaging','Rent','Salaries','Other']};
+let lang='ar',page='dashboard',q='',flt='',per='month',armed='';
+const t=k=>(lang=='ar'?W:E)[k];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>new Intl.NumberFormat(lang=='ar'?'ar-EG':'en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(n);
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const sb=supabase.createClient('https://gopvahkivyljclxrwurg.supabase.co','sb_publishable_SWrY4Hjc9fYkyAcI79BN4A_jnqM0Srn');
+let db={products:[],customers:[],orders:[],expenses:[]},store=null,busy=false;
+const alertBox=m=>{const e=$('#err');if(e)e.textContent=m};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const why=e=>e.code=='23514'&&/stock/.test(e.message)?t('nostock'):e.code=='23505'&&/sku/.test(e.message)?t('dupe'):e.message;
+// Reads every row in pages of 1000
+async function all(table,cols='*'){let out=[];for(let f=0;;f+=1000){const d=ok(await sb.from(table).select(cols).eq('store_id',store.id).order('id').range(f,f+999));out=out.concat(d);if(d.length<1000)return out}}
+async function load(){
+const[products,customers,expenses,orders]=await Promise.all([all('products'),all('customers'),all('expenses'),all('orders','*,order_items(*)')]);
+db={products,customers,expenses,orders:orders.map(o=>{const c=customers.find(c=>c.id==o.customer_id)||{};return{uid:o.id,id:String(o.number),name:c.name,phone:c.phone,ship:+o.ship,status:o.status,date:o.date,items:o.order_items.map(i=>({pid:i.product_id,qty:i.qty,price:+i.price,cost:+i.cost}))}})};
+}
+function gate(html,submit){
+$('#nav').hidden=true;$('#title').textContent='ShopPilot';$('#lang').textContent=lang=='ar'?'English':'العربية';
+document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+$('#view').innerHTML=`<form style="margin:auto">${html}<div id="err" role="alert" style="color:#a82424"></div></form>`;
+$('#view form').onsubmit=async e=>{e.preventDefault();try{await submit(Object.fromEntries(new FormData(e.target)),e.submitter?.value)}catch(x){alertBox(why(x))}};
+}
+async function boot(){
+try{
+const{data:{session}}=await sb.auth.getSession();
+$('#out').hidden=!session;$('#out').textContent=t('out');
+if(!session){store=null;return gate(`${field('email','','email')}${field('pass','','password','required minlength="8"')}<button class="btn pri" value="in">${t('login')}</button><button class="btn" value="up">${t('signup')}</button>`,async(v,how)=>{
+const c={email:v.email,password:v.pass};
+if(how=='up'){const d=ok(await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin}}));if(!d.session)return alertBox(t('check'))}else ok(await sb.auth.signInWithPassword(c));
+boot()})}
+store=ok(await sb.from('stores').select('id,name').limit(1))[0];
+if(!store)return gate(`${field('store')}<button class="btn pri">${t('mkstore')}</button>`,async v=>{ok(await sb.rpc('create_store',{store_name:v.store}));boot()});
+await load();$('#nav').hidden=false;render();
+}catch(x){$('#view').textContent=why(x)}
+}
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const rev=o=>sum(o.items,i=>i.qty*i.price);
+const holds=s=>s>=1&&s<=3;
+const since=()=>ago({day:0,week:6,month:29}[per]);
+function stats(from=''){
+const o=db.orders.filter(x=>x.date>=from),d=o.filter(x=>x.status==3),ex=sum(db.expenses.filter(x=>x.date>=from),x=>+x.amount),sales=sum(d,rev);
+return{o,d,ex,sales,profit:sales-sum(d,x=>sum(x.items,i=>i.qty*i.cost))-ex};
+}
+const kpis=a=>`<div class="kpis">${a.map(([k,v])=>`<div><small>${t(k)}</small><strong>${v}</strong></div>`).join('')}</div>`;
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(k=>`<th>${k?t(k):''}</th>`).join('')}</tr>${r.join('')||`<tr><td colspan="${h.length}">${t('none')}</td></tr>`}</table></div>`;
+const row=c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+const btn=(a,i,l,c='')=>`<button type="button" class="btn ${c}" data-a="${a}" data-id="${i}">${l}</button>`;
+const orderTable=list=>table(['','name','date','total','status',''],list.map(o=>row(['#'+o.id,esc(o.name),o.date,money(rev(o)+ +o.ship),`<span class="tag s${o.status}">${ST[lang][o.status]}</span>`,btn('order',o.id,t('edit'))])));
+function chart(n){
+const days=Array.from({length:n},(_,i)=>ago(n-1-i)),v=days.map(d=>sum(db.orders.filter(o=>o.date==d&&o.status==3),rev)),m=Math.max(...v,1);
+return`<h2>${t('chart')}</h2><div class="chart" dir="ltr">${days.map((d,i)=>`<div title="${d}: ${money(v[i])}"><i style="height:${v[i]/m*85}%"></i>${+d.slice(8)}</div>`).join('')}</div>`;
+}
+const match=(...a)=>a.join(' ').toLowerCase().includes(q.toLowerCase());
+const newest=()=>[...db.orders].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+
+const list={
+orders:()=>orderTable(newest().filter(o=>match(o.id,o.name,o.phone)&&(flt===''||o.status==flt))),
+products:()=>table(['name','sku','cost','sell','stock',''],db.products.filter(p=>match(p.name,p.sku)).map(p=>row([esc(p.name),esc(p.sku),money(p.cost),money(p.sell),p.stock<=5?`<span class="tag low">${p.stock} ${t('low')}</span>`:p.stock,btn('product',p.id,t('edit'))]))),
+customers:()=>table(['name','phone','address','count',''],db.customers.filter(c=>match(c.name,c.phone)).map(c=>row([esc(c.name),esc(c.phone),esc(c.address),db.orders.filter(o=>o.phone==c.phone).length,btn('customer',c.id,t('edit'))]))),
+expenses:()=>table(['date','cat','amount','note',''],db.expenses.filter(e=>match(CATS[lang][e.cat],e.note)).sort((a,b)=>b.date.localeCompare(a.date)).map(e=>row([e.date,CATS[lang][e.cat],money(e.amount),esc(e.note),btn('expense',e.id,t('edit'))+' '+btn('del',e.id,t(armed==e.id?'sure':'del'))])))
+};
+function render(){
+document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
+$('#nav').innerHTML='<b>ShopPilot</b>'+['dashboard','orders','products','customers','expenses','reports'].map(p=>`<button data-a="go" data-id="${p}" class="${p==page?'on':''}">${t(p)}</button>`).join('');
+$('#title').textContent=t(page);$('#out').textContent=t('out');$('#lang').textContent=lang=='ar'?'English':'العربية';
+let h;
+if(page=='dashboard'){const s=stats(),low=db.products.filter(p=>p.stock<=5);
+h=kpis([['sales',money(s.sales)],['profit',money(s.profit)],['count',s.o.length],['pending',s.o.filter(o=>o.status<3).length],['delivered',s.d.length]])+(low.length?`<h2>${t('low')}</h2>${low.map(p=>`<span class="tag low">${esc(p.name)}: ${p.stock}</span>`).join(' ')}`:'')+chart(14)+`<h2>${t('recent')}</h2>`+orderTable(newest().slice(0,5))+`<p><small>${t('basis')}</small></p>`}
+else if(page=='reports'){const s=stats(since()),b={};s.d.forEach(o=>o.items.forEach(i=>b[i.pid]=(b[i.pid]||0)+i.qty));
+h=`<div class="bar">${['day','week','month'].map(p=>btn('per',p,t(p),p==per?'pri':'')).join('')}</div>`+kpis([['sales',money(s.sales)],['profit',money(s.profit)],['expenses',money(s.ex)],['delivered',s.d.length]])+chart(per=='month'?30:7)+`<h2>${t('best')}</h2>`+table(['name','sold'],Object.entries(b).sort((a,c)=>c[1]-a[1]).map(([p,n])=>row([esc(db.products.find(x=>x.id==p)?.name),n])))+`<p><small>${t('basis')}</small></p>`}
+else h=`<div class="bar"><input id="q" placeholder="${t('search')}" value="${esc(q)}">${page=='orders'?`<select id="flt"><option value="">${t('all')}</option>${ST[lang].map((s,i)=>`<option value="${i}" ${flt===String(i)?'selected':''}>${s}</option>`).join('')}</select>`:''}${btn(page.slice(0,-1),'',t('add'),'pri')}</div><div id="list">${list[page]()}</div>`;
+$('#view').innerHTML=h;
+}
+const field=(k,v='',type='text',extra='required')=>`<label>${t(k)}<input name="${k}" type="${type}" value="${esc(v)}" ${type=='number'?'min="0" step="any"':''} ${extra}></label>`;
+const select=(k,opts,v)=>`<label>${t(k)}<select name="${k}">${opts.map((o,i)=>`<option value="${i}" ${i==v?'selected':''}>${o}</option>`).join('')}</select></label>`;
+const noProducts=()=>!db.products.length;
+const itemRow=(i={qty:1})=>{const p=db.products.find(x=>x.id==i.pid)||db.products[0];return`<div class="item"><select aria-label="${t('item')}">${db.products.map(x=>`<option value="${x.id}" ${x.id==p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><input type="number" min="1" step="1" required value="${i.qty}" aria-label="${t('qty')}"><input type="number" min="0" step="any" required value="${i.price??p.sell}" aria-label="${t('price')}">${btn('drop','','×')}</div>`};
+function open(type,key){
+if(type=='order'&&noProducts()){page='products';render();return open('product','')}
+const coll=db[type+'s'],r=coll.find(x=>x.id==key)||{};
+let h='',extra='';
+if(type=='order'){h=field('name',r.name)+field('phone',r.phone,'tel')+`<div id="items" style="display:grid;gap:6px">${(r.items||[{qty:1}]).map(itemRow).join('')}</div>`+btn('more','','+ '+t('item'))+field('ship',r.ship??60,'number')+select('status',ST[lang],r.status??0)+field('date',r.date||ago(0),'date')}
+if(type=='product')h=field('name',r.name)+field('sku',r.sku)+field('cost',r.cost,'number')+field('sell',r.sell,'number')+field('stock',r.stock,'number');
+if(type=='customer'){h=field('name',r.name)+field('phone',r.phone,'tel')+field('address',r.address,'text','');if(r.id)extra=`<h2>${t('history')}</h2><div class="scroll"><table>${db.orders.filter(o=>o.phone==r.phone).map(o=>row(['#'+o.id,o.date,money(rev(o)+ +o.ship),ST[lang][o.status]])).join('')}</table></div>`}
+if(type=='expense')h=select('cat',CATS[lang],r.cat??0)+field('amount',r.amount,'number')+field('date',r.date||ago(0),'date')+field('note',r.note,'text','');
+const m=$('#modal');m.style.display='grid';
+m.innerHTML=`<form><h2>${t(r.id?'edit':'add')}: ${t(type+'s')}</h2>${h}<div id="err" role="alert" style="color:#a82424"></div><div class="bar">${btn('close','',t('cancel'))}<button class="btn pri">${t('save')}</button></div>${extra}</form>`;
+m.firstChild.onsubmit=async e=>{e.preventDefault();
+const v=Object.fromEntries(new FormData(e.target));
+for(const k of ['status','cat','ship','cost','sell','stock','amount'])if(k in v)v[k]=+v[k];
+if(busy)return;
+const row={...v,store_id:store.id};let call;
+if(type=='order'){
+const items=[...e.target.querySelectorAll('.item')].map(d=>{const[a,n,p]=d.querySelectorAll('select,input');return{product_id:a.value,qty:+n.value,price:+p.value}});
+if(new Set(items.map(i=>i.product_id)).size<items.length)return alertBox(t('twice'));
+call=()=>sb.rpc('save_order',{sid:store.id,oid:r.uid||null,cname:v.name,cphone:v.phone,st:v.status,shipping:v.ship,odate:v.date,items});
+}else call=()=>r.id?sb.from(type+'s').update(row).eq('id',r.id):sb.from(type+'s').insert(row);
+busy=true;
+try{ok(await call());await load();m.style.display='none';render()}catch(x){alertBox(why(x))}finally{busy=false}
+};
+}
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-a]');if(!b)return;const{a,id:k}=b.dataset;
+if(a=='go'){page=k;q=flt='';render();scrollTo(0,0)}
+else if(a=='lang'){lang=lang=='ar'?'en':'ar';store?render():boot()}
+else if(a=='per'){per=k;render()}
+else if(a=='close')$('#modal').style.display='none';
+else if(a=='more')$('#items').insertAdjacentHTML('beforeend',itemRow());
+else if(a=='drop'){if($('#items').children.length>1)b.parentNode.remove()}
+else if(a=='out')sb.auth.signOut().then(()=>location.reload());
+else if(a=='del'){if(armed==k)sb.from('expenses').delete().eq('id',k).then(ok).then(load).then(render).catch(x=>alert(why(x)));else{armed=k;render()}}
+else open(a,k);
+});
+document.addEventListener('input',e=>{
+if(e.target.id=='q'){q=e.target.value;$('#list').innerHTML=list[page]()}
+if(e.target.id=='flt'){flt=e.target.value;$('#list').innerHTML=list[page]()}
+if(e.target.matches('.item select'))e.target.parentNode.querySelectorAll('input')[1].value=db.products.find(p=>p.id==e.target.value).sell;
+});
+boot();
+</script>
+</body>
+</html>
