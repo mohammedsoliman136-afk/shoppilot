@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShopPilot</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#14183a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
@@ -77,7 +78,7 @@ try{
 const{data:{session}}=await sb.auth.getSession();
 $('#out').hidden=!session;$('#out').textContent=t('out');
 if(session&&recovery){$('#nav').hidden=true;return gate(`${field('newpass','','password','required minlength="8" autocomplete="new-password"')}<button class="btn pri">${t('save')}</button>`,async v=>{ok(await sb.auth.updateUser({password:v.newpass}));recovery=false;history.replaceState(null,'',location.pathname);boot()})}
-if(!session){store=null;gate(`${field('email','','email')}${field('pass','','password','required minlength="8"')}<button class="btn pri" value="in">${t('login')}</button><button class="btn" value="up">${t('signup')}</button><button type="button" class="btn" id="forgot">${t('forgot')}</button>`,async(v,how)=>{
+if(!session){store=null;gate(`${field('email','','email','required autocomplete="username"')}${field('pass','','password','required minlength="8" autocomplete="current-password"')}<button class="btn pri" value="in">${t('login')}</button><button class="btn" value="up">${t('signup')}</button><button type="button" class="btn" id="forgot">${t('forgot')}</button>`,async(v,how)=>{
 const c={email:v.email,password:v.pass};
 if(how=='up'){const d=ok(await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin}}));if(!d.session)return alertBox(t('check'))}else ok(await sb.auth.signInWithPassword(c));
 boot()});
@@ -123,7 +124,7 @@ expenses:()=>table(['date','cat','amount','note',''],db.expenses.filter(e=>match
 };
 function render(){
 document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
-$('#nav').innerHTML='<b>ShopPilot</b>'+['dashboard','orders','products','customers','expenses','reports'].map(p=>`<button data-a="go" data-id="${p}" class="${p==page?'on':''}">${t(p)}</button>`).join('');
+$('#nav').innerHTML='<b><img src="icon-192.png" alt="" width="32" height="32" style="border-radius:8px;vertical-align:middle;margin-inline-end:8px">ShopPilot</b>'+['dashboard','orders','products','customers','expenses','reports'].map(p=>`<button data-a="go" data-id="${p}" class="${p==page?'on':''}">${t(p)}</button>`).join('');
 $('#title').textContent=t(page);$('#out').textContent=t('out');$('#lang').textContent=lang=='ar'?'English':'العربية';
 let h;
 if(page=='dashboard'){const s=stats(),low=db.products.filter(p=>p.stock<=5);
