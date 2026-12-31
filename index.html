@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShopPilot</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14183a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--n:#14183a;--p:#6a3ff0;--ink:#1b1e33;--mut:#686d85;--line:#e6e7f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -39,8 +42,8 @@ label{display:grid;gap:3px;color:var(--mut);font-size:13px}.item{display:grid;gr
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const W={dashboard:'الرئيسية',orders:'الطلبات',products:'المنتجات',customers:'العملاء',expenses:'المصروفات',reports:'التقارير',
-sales:'إجمالي المبيعات',profit:'صافي الربح',count:'إجمالي الطلبات',pending:'طلبات معلقة',delivered:'طلبات تم تسليمها',recent:'أحدث الطلبات',chart:'المبيعات',add:'إضافة',edit:'تعديل',save:'حفظ',cancel:'إلغاء',del:'حذف',sure:'تأكيد الحذف',search:'بحث',all:'كل الحالات',name:'الاسم',phone:'الموبايل',address:'العنوان',items:'المنتجات',item:'منتج',qty:'الكمية',price:'السعر',ship:'الشحن',total:'الإجمالي',status:'الحالة',date:'التاريخ',sku:'كود المنتج',cost:'تكلفة الشراء',sell:'سعر البيع',stock:'المخزون',low:'مخزون منخفض',cat:'التصنيف',amount:'المبلغ',note:'ملاحظة',history:'سجل الطلبات',best:'الأكثر مبيعاً',day:'يومي',week:'أسبوعي',month:'شهري',sold:'القطع المباعة',none:'لا توجد بيانات',nostock:'الكمية أكبر من المخزون المتاح',dupe:'كود المنتج مستخدم بالفعل',nosave:'تعذر الحفظ على هذا الجهاز',email:'البريد الإلكتروني',pass:'كلمة السر',login:'دخول',signup:'حساب جديد',out:'خروج',mkstore:'إنشاء المتجر',store:'اسم المتجر',check:'راجع بريدك لتأكيد الحساب وبعدين سجل الدخول',twice:'المنتج مكرر في الطلب',basis:'المبيعات من الطلبات المسلّمة بدون الشحن. صافي الربح = المبيعات − تكلفة البضاعة − المصروفات.',demo:'بيانات تجريبية محفوظة على هذا المتصفح فقط'};
-const E={dashboard:'Dashboard',orders:'Orders',products:'Products',customers:'Customers',expenses:'Expenses',reports:'Reports',sales:'Total sales',profit:'Net profit',count:'Total orders',pending:'Pending orders',delivered:'Delivered orders',recent:'Recent orders',chart:'Sales',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',del:'Delete',sure:'Confirm delete',search:'Search',all:'All statuses',name:'Name',phone:'Phone',address:'Address',items:'Products',item:'Product',qty:'Qty',price:'Price',ship:'Shipping',total:'Total',status:'Status',date:'Date',sku:'SKU',cost:'Purchase cost',sell:'Selling price',stock:'Stock',low:'Low stock',cat:'Category',amount:'Amount',note:'Note',history:'Order history',best:'Best sellers',day:'Daily',week:'Weekly',month:'Monthly',sold:'Units sold',none:'Nothing here yet',nostock:'Quantity exceeds available stock',dupe:'That SKU is already used',nosave:'Could not save on this device',email:'Email',pass:'Password',login:'Log in',signup:'Sign up',out:'Log out',mkstore:'Create store',store:'Store name',check:'Check your email to confirm, then log in',twice:'A product is listed twice',basis:'Sales count delivered orders, excluding shipping. Net profit = sales − cost of goods − expenses.',demo:'Demo data, saved in this browser only'};
+sales:'إجمالي المبيعات',profit:'صافي الربح',count:'إجمالي الطلبات',pending:'طلبات معلقة',delivered:'طلبات تم تسليمها',recent:'أحدث الطلبات',chart:'المبيعات',add:'إضافة',edit:'تعديل',save:'حفظ',cancel:'إلغاء',del:'حذف',sure:'تأكيد الحذف',search:'بحث',all:'كل الحالات',name:'الاسم',phone:'الموبايل',address:'العنوان',items:'المنتجات',item:'منتج',qty:'الكمية',price:'السعر',ship:'الشحن',total:'الإجمالي',status:'الحالة',date:'التاريخ',sku:'كود المنتج',cost:'تكلفة الشراء',sell:'سعر البيع',stock:'المخزون',low:'مخزون منخفض',cat:'التصنيف',amount:'المبلغ',note:'ملاحظة',history:'سجل الطلبات',best:'الأكثر مبيعاً',day:'يومي',week:'أسبوعي',month:'شهري',sold:'القطع المباعة',none:'لا توجد بيانات',nostock:'الكمية أكبر من المخزون المتاح',dupe:'كود المنتج مستخدم بالفعل',nosave:'تعذر الحفظ على هذا الجهاز',email:'البريد الإلكتروني',pass:'كلمة السر',login:'دخول',signup:'حساب جديد',out:'خروج',mkstore:'إنشاء المتجر',store:'اسم المتجر',check:'راجع بريدك لتأكيد الحساب وبعدين سجل الدخول',twice:'المنتج مكرر في الطلب',forgot:'نسيت كلمة السر؟',sent:'لو الإيميل مسجل هيوصلك لينك تغيير كلمة السر',newpass:'كلمة السر الجديدة',wa:'فاتورة واتساب',used:'المنتج موجود في طلبات ومينفعش يتحذف',basis:'المبيعات من الطلبات المسلّمة بدون الشحن. صافي الربح = المبيعات − تكلفة البضاعة − المصروفات.',demo:'بيانات تجريبية محفوظة على هذا المتصفح فقط'};
+const E={dashboard:'Dashboard',orders:'Orders',products:'Products',customers:'Customers',expenses:'Expenses',reports:'Reports',sales:'Total sales',profit:'Net profit',count:'Total orders',pending:'Pending orders',delivered:'Delivered orders',recent:'Recent orders',chart:'Sales',add:'Add',edit:'Edit',save:'Save',cancel:'Cancel',del:'Delete',sure:'Confirm delete',search:'Search',all:'All statuses',name:'Name',phone:'Phone',address:'Address',items:'Products',item:'Product',qty:'Qty',price:'Price',ship:'Shipping',total:'Total',status:'Status',date:'Date',sku:'SKU',cost:'Purchase cost',sell:'Selling price',stock:'Stock',low:'Low stock',cat:'Category',amount:'Amount',note:'Note',history:'Order history',best:'Best sellers',day:'Daily',week:'Weekly',month:'Monthly',sold:'Units sold',none:'Nothing here yet',nostock:'Quantity exceeds available stock',dupe:'That SKU is already used',nosave:'Could not save on this device',email:'Email',pass:'Password',login:'Log in',signup:'Sign up',out:'Log out',mkstore:'Create store',store:'Store name',check:'Check your email to confirm, then log in',twice:'A product is listed twice',forgot:'Forgot password?',sent:'If that email is registered, a reset link is on its way',newpass:'New password',wa:'WhatsApp invoice',used:'This product is in orders and cannot be deleted',basis:'Sales count delivered orders, excluding shipping. Net profit = sales − cost of goods − expenses.',demo:'Demo data, saved in this browser only'};
 const ST={ar:['جديد','مؤكد','تم الشحن','تم التسليم','ملغي','مرتجع'],en:['New','Confirmed','Shipped','Delivered','Cancelled','Returned']};
 const CATS={ar:['إعلانات','تغليف','إيجار','مرتبات','أخرى'],en:['Ads','Packaging','Rent','Salaries','Other']};
 let lang='ar',page='dashboard',q='',flt='',per='month',armed='';
@@ -50,11 +53,13 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const money=n=>new Intl.NumberFormat(lang=='ar'?'ar-EG':'en-EG',{style:'currency',currency:'EGP',maximumFractionDigits:0}).format(n);
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+let recovery=location.hash.includes('type=recovery');
+const linkError=new URLSearchParams(location.hash.slice(1)).get('error_description');
 const sb=supabase.createClient('https://gopvahkivyljclxrwurg.supabase.co','sb_publishable_SWrY4Hjc9fYkyAcI79BN4A_jnqM0Srn');
 let db={products:[],customers:[],orders:[],expenses:[]},store=null,busy=false;
 const alertBox=m=>{const e=$('#err');if(e)e.textContent=m};
 const ok=r=>{if(r.error)throw r.error;return r.data};
-const why=e=>e.code=='23514'&&/stock/.test(e.message)?t('nostock'):e.code=='23505'&&/sku/.test(e.message)?t('dupe'):e.message;
+const why=e=>e.code=='23503'?t('used'):e.code=='23514'&&/stock/.test(e.message)?t('nostock'):e.code=='23505'&&/sku/.test(e.message)?t('dupe'):e.message;
 // Reads every row in pages of 1000
 async function all(table,cols='*'){let out=[];for(let f=0;;f+=1000){const d=ok(await sb.from(table).select(cols).eq('store_id',store.id).order('id').range(f,f+999));out=out.concat(d);if(d.length<1000)return out}}
 async function load(){
@@ -65,16 +70,19 @@ function gate(html,submit){
 $('#nav').hidden=true;$('#title').textContent='ShopPilot';$('#lang').textContent=lang=='ar'?'English':'العربية';
 document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
 $('#view').innerHTML=`<form style="margin:auto">${html}<div id="err" role="alert" style="color:#a82424"></div></form>`;
-$('#view form').onsubmit=async e=>{e.preventDefault();try{await submit(Object.fromEntries(new FormData(e.target)),e.submitter?.value)}catch(x){alertBox(why(x))}};
+$('#view form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await submit(Object.fromEntries(new FormData(e.target)),e.submitter?.value)}catch(x){alertBox(why(x))}finally{busy=false}};
 }
 async function boot(){
 try{
 const{data:{session}}=await sb.auth.getSession();
 $('#out').hidden=!session;$('#out').textContent=t('out');
-if(!session){store=null;return gate(`${field('email','','email')}${field('pass','','password','required minlength="8"')}<button class="btn pri" value="in">${t('login')}</button><button class="btn" value="up">${t('signup')}</button>`,async(v,how)=>{
+if(session&&recovery){$('#nav').hidden=true;return gate(`${field('newpass','','password','required minlength="8" autocomplete="new-password"')}<button class="btn pri">${t('save')}</button>`,async v=>{ok(await sb.auth.updateUser({password:v.newpass}));recovery=false;history.replaceState(null,'',location.pathname);boot()})}
+if(!session){store=null;gate(`${field('email','','email')}${field('pass','','password','required minlength="8"')}<button class="btn pri" value="in">${t('login')}</button><button class="btn" value="up">${t('signup')}</button><button type="button" class="btn" id="forgot">${t('forgot')}</button>`,async(v,how)=>{
 const c={email:v.email,password:v.pass};
 if(how=='up'){const d=ok(await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin}}));if(!d.session)return alertBox(t('check'))}else ok(await sb.auth.signInWithPassword(c));
-boot()})}
+boot()});
+$('#forgot').onclick=async()=>{const i=$('#view [name=email]');if(!i.value||!i.checkValidity())return i.reportValidity();try{ok(await sb.auth.resetPasswordForEmail(i.value,{redirectTo:location.origin}));alertBox(t('sent'))}catch(x){alertBox(why(x))}};
+if(linkError)alertBox(linkError);return}
 store=ok(await sb.from('stores').select('id,name').limit(1))[0];
 if(!store)return gate(`${field('store')}<button class="btn pri">${t('mkstore')}</button>`,async v=>{ok(await sb.rpc('create_store',{store_name:v.store}));boot()});
 await load();$('#nav').hidden=false;render();
@@ -92,7 +100,14 @@ const kpis=a=>`<div class="kpis">${a.map(([k,v])=>`<div><small>${t(k)}</small><s
 const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(k=>`<th>${k?t(k):''}</th>`).join('')}</tr>${r.join('')||`<tr><td colspan="${h.length}">${t('none')}</td></tr>`}</table></div>`;
 const row=c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
 const btn=(a,i,l,c='')=>`<button type="button" class="btn ${c}" data-a="${a}" data-id="${i}">${l}</button>`;
-const orderTable=list=>table(['','name','date','total','status',''],list.map(o=>row(['#'+o.id,esc(o.name),o.date,money(rev(o)+ +o.ship),`<span class="tag s${o.status}">${ST[lang][o.status]}</span>`,btn('order',o.id,t('edit'))])));
+const delBtn=(a,i)=>btn(a,i,t(armed==i?'sure':'del'));
+function waLink(o){
+let n=String(o.phone||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('0'))n='2'+n;
+const lines=o.items.map(i=>`${db.products.find(p=>p.id==i.pid)?.name} × ${i.qty} = ${money(i.qty*i.price)}`);
+const text=[store.name,'#'+o.id+' - '+o.date,...lines,t('ship')+': '+money(o.ship),t('total')+': '+money(rev(o)+o.ship)].join('\n');
+return`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(text)}">${t('wa')}</a>`;
+}
+const orderTable=list=>table(['','name','date','total','status',''],list.map(o=>row(['#'+o.id,esc(o.name),o.date,money(rev(o)+ +o.ship),`<span class="tag s${o.status}">${ST[lang][o.status]}</span>`,btn('order',o.id,t('edit'))+' '+waLink(o)+(o.status==0||o.status==4?' '+delBtn('delo',o.uid):'')])));
 function chart(n){
 const days=Array.from({length:n},(_,i)=>ago(n-1-i)),v=days.map(d=>sum(db.orders.filter(o=>o.date==d&&o.status==3),rev)),m=Math.max(...v,1);
 return`<h2>${t('chart')}</h2><div class="chart" dir="ltr">${days.map((d,i)=>`<div title="${d}: ${money(v[i])}"><i style="height:${v[i]/m*85}%"></i>${+d.slice(8)}</div>`).join('')}</div>`;
@@ -102,7 +117,7 @@ const newest=()=>[...db.orders].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a
 
 const list={
 orders:()=>orderTable(newest().filter(o=>match(o.id,o.name,o.phone)&&(flt===''||o.status==flt))),
-products:()=>table(['name','sku','cost','sell','stock',''],db.products.filter(p=>match(p.name,p.sku)).map(p=>row([esc(p.name),esc(p.sku),money(p.cost),money(p.sell),p.stock<=5?`<span class="tag low">${p.stock} ${t('low')}</span>`:p.stock,btn('product',p.id,t('edit'))]))),
+products:()=>table(['name','sku','cost','sell','stock',''],db.products.filter(p=>match(p.name,p.sku)).map(p=>row([esc(p.name),esc(p.sku),money(p.cost),money(p.sell),p.stock<=5?`<span class="tag low">${p.stock} ${t('low')}</span>`:p.stock,btn('product',p.id,t('edit'))+' '+delBtn('delp',p.id)]))),
 customers:()=>table(['name','phone','address','count',''],db.customers.filter(c=>match(c.name,c.phone)).map(c=>row([esc(c.name),esc(c.phone),esc(c.address),db.orders.filter(o=>o.phone==c.phone).length,btn('customer',c.id,t('edit'))]))),
 expenses:()=>table(['date','cat','amount','note',''],db.expenses.filter(e=>match(CATS[lang][e.cat],e.note)).sort((a,b)=>b.date.localeCompare(a.date)).map(e=>row([e.date,CATS[lang][e.cat],money(e.amount),esc(e.note),btn('expense',e.id,t('edit'))+' '+btn('del',e.id,t(armed==e.id?'sure':'del'))])))
 };
@@ -155,7 +170,7 @@ else if(a=='close')$('#modal').style.display='none';
 else if(a=='more')$('#items').insertAdjacentHTML('beforeend',itemRow());
 else if(a=='drop'){if($('#items').children.length>1)b.parentNode.remove()}
 else if(a=='out')sb.auth.signOut().then(()=>location.reload());
-else if(a=='del'){if(armed==k)sb.from('expenses').delete().eq('id',k).then(ok).then(load).then(render).catch(x=>alert(why(x)));else{armed=k;render()}}
+else if(a.startsWith('del')){if(armed!=k){armed=k;return render()}armed='';sb.from({del:'expenses',delo:'orders',delp:'products'}[a]).delete().eq('id',k).then(ok).then(load).then(render).catch(x=>{render();alert(why(x))})}
 else open(a,k);
 });
 document.addEventListener('input',e=>{
